@@ -1,0 +1,11 @@
+// Main process + preload (Node, CommonJS)
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "lib": ["ES2023"],
+    "types": ["node"]
+  },
+  "include": ["src/main", "src/preload", "src/shared"]
+}

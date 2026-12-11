@@ -1,0 +1,41 @@
+# Random/stranger chat sites (Omegle-style video and text chat with strangers). One domain per line.
+# Subdomains are blocked too. Clones appear constantly; the keyword list in content-filter.ts
+# and the WebRTC block catch many that aren't listed here.
+omegle.com
+omegle.fm
+uhmegle.com
+omegleweb.com
+chatroulette.com
+ome.tv
+chatrandom.com
+emeraldchat.com
+monkey.app
+monkey.cool
+shagle.com
+coomeet.com
+camsurf.com
+chathub.cam
+chatspin.com
+bazoocam.org
+camzap.com
+flingster.com
+dirtyroulette.com
+thundr.com
+joingy.com
+fruzo.com
+holla.world
+azarlive.com
+camloo.com
+chatalternative.com
+iddichat.com
+tinychat.com
+chatib.us
+chatki.com
+chatiw.com
+talkwithstranger.com
+strangermeetup.com
+wireclub.com
+y99.in
+321chat.com
+chat-avenue.com
+6obcy.org

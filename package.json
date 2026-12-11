@@ -1,0 +1,53 @@
+{
+  "name": "electron-browser",
+  "version": "1.0.0",
+  "description": "A web-developer browser with built-in adult-content filtering, Google SafeSearch and ad & tracker blocking",
+  "main": "out/main/main.js",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.renderer.json --noEmit",
+    "compile": "tsc -p tsconfig.json && tsc -p tsconfig.renderer.json",
+    "start": "npm run compile && env -u ELECTRON_RUN_AS_NODE electron .",
+    "build": "npm run compile && electron-builder"
+  },
+  "keywords": [
+    "electron",
+    "browser",
+    "developer-tools",
+    "typescript",
+    "ad-blocker",
+    "content-filter",
+    "split-view"
+  ],
+  "author": "wisam-dev",
+  "license": "MIT",
+  "type": "commonjs",
+  "devDependencies": {
+    "electron": "^44.9.0",
+    "electron-builder": "^26.15.3",
+    "typescript": "^7.0.2"
+  },
+  "build": {
+    "appId": "com.wisam.devbrowser",
+    "productName": "DevBrowser",
+    "mac": {
+      "category": "public.app-category.developer-tools"
+    },
+    "files": [
+      "out/**/*.js",
+      "renderer/**",
+      "pages/**",
+      "filters/adult-domains.txt",
+      "filters/chat-domains.txt",
+      "filters/ad-domains.txt",
+      "package.json"
+    ]
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wisam-dev/devbrowser.git"
+  },
+  "homepage": "https://github.com/wisam-dev/devbrowser#readme",
+  "bugs": {
+    "url": "https://github.com/wisam-dev/devbrowser/issues"
+  }
+}

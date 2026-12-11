@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src https://www.google.com; form-action https://www.google.com" />
+  <title>New Tab</title>
+  <link rel="stylesheet" href="start.css" />
+</head>
+<body>
+  <main>
+    <h1>Dev<span>Browser</span></h1>
+
+    <form action="https://www.google.com/search" method="get">
+      <input type="hidden" name="safe" value="active" />
+      <input name="q" type="search" placeholder="Search Google" autofocus autocomplete="off" />
+    </form>
+
+    <p class="hint">
+      Address-bar shortcuts:
+      <code>mdn flexbox</code> <code>npm react</code> <code>gh electron</code>
+      <code>so cors error</code> <code>caniuse :has</code> <code>yt css grid</code> <code>w http</code> <code>:3000</code>
+    </p>
+
+    <section id="local-servers">
+      <div class="section-head">
+        <h2>Local servers</h2>
+        <label class="switch" title="Open local servers over HTTPS">
+          <input id="https-toggle" type="checkbox" />
+          <span class="track"></span>
+          HTTPS
+        </label>
+      </div>
+      <div class="grid">
+        <a href="http://localhost:3000">localhost:3000 <small>React / Next / Express</small></a>
+        <a href="http://localhost:5173">localhost:5173 <small>Vite</small></a>
+        <a href="http://localhost:8080">localhost:8080 <small>Vue / webpack</small></a>
+        <a href="http://localhost:4200">localhost:4200 <small>Angular</small></a>
+        <a href="http://localhost:8000">localhost:8000 <small>Django / Python</small></a>
+        <a href="http://localhost:5000">localhost:5000 <small>Flask / .NET</small></a>
+      </div>
+    </section>
+
+    <section>
+      <h2>Docs &amp; tools</h2>
+      <div class="grid">
+        <a href="https://developer.mozilla.org/">MDN Web Docs</a>
+        <a href="https://caniuse.com/">Can I use</a>
+        <a href="https://github.com/">GitHub</a>
+        <a href="https://stackoverflow.com/">Stack Overflow</a>
+        <a href="https://www.npmjs.com/">npm</a>
+        <a href="https://web.dev/">web.dev</a>
+        <a href="https://css-tricks.com/">CSS-Tricks</a>
+        <a href="https://regex101.com/">regex101</a>
+        <a href="https://jsonformatter.org/">JSON Formatter</a>
+        <a href="https://pagespeed.web.dev/">PageSpeed Insights</a>
+        <a href="https://validator.w3.org/">W3C Validator</a>
+        <a href="https://www.electronjs.org/docs/latest/">Electron Docs</a>
+      </div>
+    </section>
+
+    <section>
+      <h2>Keyboard shortcuts</h2>
+      <dl class="shortcuts">
+        <div><dt><kbd>⌘</kbd><kbd>L</kbd></dt><dd>Address bar</dd></div>
+        <div><dt><kbd>⌘</kbd><kbd>F</kbd></dt><dd>Find in page</dd></div>
+        <div><dt><kbd>⌘</kbd><kbd>D</kbd></dt><dd>Bookmark page</dd></div>
+        <div><dt><kbd>⇧</kbd><kbd>⌘</kbd><kbd>B</kbd></dt><dd>Bookmarks bar</dd></div>
+        <div><dt><kbd>⇧</kbd><kbd>⌘</kbd><kbd>T</kbd></dt><dd>Reopen closed tab</dd></div>
+        <div><dt><kbd>⌘</kbd><kbd>\</kbd></dt><dd>Split view</dd></div>
+        <div><dt><kbd>⌘</kbd> + click tab</dt><dd>Open tab beside current</dd></div>
+        <div><dt><kbd>⌘</kbd><kbd>1</kbd>–<kbd>9</kbd></dt><dd>Switch to tab</dd></div>
+        <div><dt><kbd>⇧</kbd><kbd>⌘</kbd><kbd>C</kbd></dt><dd>Copy page URL</dd></div>
+        <div><dt><kbd>⌥</kbd><kbd>⌘</kbd><kbd>I</kbd></dt><dd>Developer tools</dd></div>
+        <div><dt><kbd>⌥</kbd><kbd>⌘</kbd><kbd>U</kbd></dt><dd>View source</dd></div>
+        <div><dt><kbd>⇧</kbd><kbd>⌘</kbd><kbd>M</kbd></dt><dd>Responsive viewport</dd></div>
+        <div><dt><kbd>⇧</kbd><kbd>⌘</kbd><kbd>S</kbd></dt><dd>Screenshot</dd></div>
+        <div><dt><kbd>⇧</kbd><kbd>⌘</kbd><kbd>K</kbd></dt><dd>Claude panel</dd></div>
+      </dl>
+    </section>
+  </main>
+  <script type="module" src="../out/pages/start.js"></script>
+</body>
+</html>
