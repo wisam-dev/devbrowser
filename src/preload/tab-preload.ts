@@ -4,6 +4,8 @@
 //
 // The allowlist comes from the main process via additionalArguments, since a sandboxed
 // preload can't import local modules.
+//
+// It also provides documentPictureInPicture, which Electron exposes but can't open windows for.
 
 import { contextBridge } from 'electron';
 
@@ -167,3 +169,53 @@ if (!webRtcAllowed()) {
     },
   });
 }
+
+// Allowlisted pages get a working documentPictureInPicture, built on a popup that main.ts keeps
+// on top. Elsewhere it's removed, since a popup would hand the page a clean RTCPeerConnection,
+// and pages that check for it first then don't offer a button that can't work.
+const PIP_FRAME_PREFIX = 'devbrowser-pip-'; // must match main.ts
+
+contextBridge.executeInMainWorld({
+  args: [webRtcAllowed(), PIP_FRAME_PREFIX],
+  func: (allowed: boolean, prefix: string) => {
+    const root = globalThis as any;
+    if (!('documentPictureInPicture' in root)) return; // not a secure page
+    delete root.documentPictureInPicture;
+    if (!allowed || root.top !== root) return;
+
+    const openWindow = root.open.bind(root);
+    const fail = (message: string, name: string) => new root.DOMException(message, name);
+    let current: any = null;
+    let count = 0;
+
+    class DocumentPictureInPicture extends root.EventTarget {
+      onenter: ((event: unknown) => void) | null = null;
+
+      get window() {
+        return current && !current.closed ? current : null;
+      }
+
+      async requestWindow({ width = 0, height = 0 }: { width?: number; height?: number } = {}) {
+        if (!root.navigator.userActivation.isActive) {
+          throw fail('Document PiP requires user activation', 'NotAllowedError');
+        }
+        if (!width !== !height) throw new RangeError('Give both width and height, or neither');
+        this.window?.close(); // only one at a time
+        const size = `width=${Math.round(width) || 320},height=${Math.round(height) || 240}`;
+        const opened = openWindow('about:blank', `${prefix}${++count}`, `popup,${size}`);
+        if (!opened) throw fail('The window could not be opened', 'InvalidStateError');
+        current = opened;
+        const event = Object.assign(new root.Event('enter'), { window: opened });
+        this.dispatchEvent(event);
+        this.onenter?.(event);
+        return opened;
+      }
+    }
+
+    Object.defineProperty(root, 'documentPictureInPicture', {
+      value: new DocumentPictureInPicture(),
+      configurable: true,
+      enumerable: true,
+    });
+  },
+});

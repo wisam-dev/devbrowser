@@ -18,6 +18,7 @@ A small desktop browser for web developers, built with Electron and TypeScript. 
 - Type a port (`3000` or `:3000`) to open `localhost:3000`; self-signed certificates are accepted on local addresses only
 - Responsive viewport presets: mobile 375, tablet 768, laptop 1280 (⇧⌘M)
 - DevTools (⌥⌘I), view source with line numbers (⌥⌘U), Inspect Element from the right-click menu
+- Document Picture-in-Picture (`documentPictureInPicture`) on localhost and the meeting apps listed below: an always-on-top window for the page
 - Page screenshots saved to `~/Downloads` (⇧⌘S)
 - Clear cache and site data from the Develop menu
 - An optional Claude panel (⇧⌘K) that loads claude.ai in its own signed-in session, with a button to copy the current page's text into it

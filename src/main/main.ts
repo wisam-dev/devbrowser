@@ -1,7 +1,7 @@
 import {
   app, BrowserWindow, WebContentsView, ipcMain, Menu, shell, session, net, clipboard, nativeTheme,
   type WebContents, type ContextMenuParams, type Input, type Event,
-  type MenuItemConstructorOptions,
+  type MenuItemConstructorOptions, type BrowserWindowConstructorOptions,
 } from 'electron';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -34,6 +34,8 @@ const ZOOM_STEP = 0.5;
 const SPLIT_GAP = 6;
 const SPLIT_BAR = 3;
 const MIN_SPLIT_RATIO = 0.15;
+// Marks the popups tab-preload.ts opens for documentPictureInPicture. Must match it.
+const PIP_FRAME_PREFIX = 'devbrowser-pip-';
 
 // Address-bar shortcuts: "mdn grid", "npm react", ...
 const SEARCH_SHORTCUTS: Record<string, string> = {
@@ -376,10 +378,17 @@ function createTab(url: string = HOME_URL, { index, background = false }: TabOpt
 
   // Links with target="_blank" / window.open open in a new tab next to this one;
   // ⌘-click and middle-click open it in the background.
-  wc.setWindowOpenHandler(({ url: newUrl, disposition }) => {
+  wc.setWindowOpenHandler(({ url: newUrl, disposition, frameName }) => {
+    // Allowlisted sites only: a popup has its own, unstripped WebRTC.
+    if (frameName.startsWith(PIP_FRAME_PREFIX) && newUrl === 'about:blank'
+      && contentFilter.isWebRtcAllowed(wc.getURL())) {
+      return { action: 'allow', overrideBrowserWindowOptions: PIP_WINDOW_OPTIONS };
+    }
     createTab(newUrl, { index: tabOrder.indexOf(id) + 1, background: disposition === 'background-tab' });
     return { action: 'deny' };
   });
+
+  wc.on('did-create-window', (pip) => setUpPipWindow(pip, wc));
 
   // Clicking into the other split pane makes it the active tab.
   wc.on('focus', () => {
@@ -394,6 +403,52 @@ function createTab(url: string = HOME_URL, { index, background = false }: TabOpt
   update();
   saveSession();
   return id;
+}
+
+const PIP_WINDOW_OPTIONS: BrowserWindowConstructorOptions = {
+  alwaysOnTop: true,
+  useContentSize: true,
+  minWidth: 160,
+  minHeight: 100,
+  minimizable: false,
+  maximizable: false,
+  fullscreenable: false,
+  title: 'Picture in Picture',
+};
+
+/** A page's picture-in-picture window: closes with its page, and never becomes a browser window. */
+function setUpPipWindow(pip: BrowserWindow, opener: WebContents) {
+  const close = () => {
+    if (!pip.isDestroyed()) pip.close();
+  };
+  const onNavigate = (details: { isMainFrame: boolean; isSameDocument: boolean }) => {
+    if (details.isMainFrame && !details.isSameDocument) close();
+  };
+  opener.on('did-start-navigation', onNavigate);
+  opener.once('destroyed', close);
+  pip.once('closed', () => {
+    if (opener.isDestroyed()) return;
+    opener.off('did-start-navigation', onNavigate);
+    opener.off('destroyed', close);
+  });
+
+  const wc = pip.webContents;
+  wc.setWindowOpenHandler(({ url }) => {
+    createTab(url);
+    return { action: 'deny' };
+  });
+  wc.on('will-navigate', (event) => {
+    event.preventDefault();
+    close();
+  });
+  // Without this, ⌘W would close the active tab instead of this window.
+  wc.on('before-input-event', (event, input) => {
+    const mod = process.platform === 'darwin' ? input.meta : input.control;
+    if (input.type === 'keyDown' && mod && !input.shift && !input.alt && input.key.toLowerCase() === 'w') {
+      event.preventDefault();
+      close();
+    }
+  });
 }
 
 function activateTab(id: number) {
